@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lin's dining room</title>
+<meta name="description" content="An interactive 3D before and after of a dining room makeover in a vintage, organic modern style. Look around from the arch or orbit it like a dollhouse, swap long and round chandeliers, sconces, curtains that open and close, leaf wallpaper or limewash colors, wall art and storage, switch to evening light, put your own photos in the frames, and work out wallpaper and molding quantities from your measurements. Warm plaster, dark wood and brass; like a room planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gilda+Display&family=Pacifico&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1613);--ink:light-dark(#2e211b,#f3e9dc);--soft:light-dark(#6a5a4f,#c3b3a2);--card:light-dark(#fffdf9,#2a201b);--line:light-dark(#ddd2c3,#4b3c33);--on:light-dark(#3b2a22,#d9b87f);--onink:light-dark(#fff,#231a15);--brass:light-dark(#8a6630,#d9b87f);--glass:light-dark(#fffdf9ee,#231a15ee);--tint:light-dark(#b08d5729,#d9b87f2b);--band:light-dark(#e9e1d3,#2a201b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:600 15px Figtree,system-ui,sans-serif;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+#hero{position:relative;height:100svh;min-height:560px;max-height:1100px;background:#d9cdb9;overflow:hidden;color:var(--ink)}
+#stage{position:absolute;inset:0;touch-action:pan-y;cursor:grab;outline-offset:-4px}
+#stage.drag{cursor:grabbing}
+canvas{display:block}#stage canvas{width:100%;height:100%}
+#wait{position:absolute;inset:0;display:grid;place-items:center;color:#3b2a22;font-weight:600}
+.glass{background:var(--glass);border-radius:18px;box-shadow:0 1px 2px #2e211b1f,0 8px 26px #2e211b26}
+#name{position:absolute;left:16px;top:14px;margin:0;padding:4px 18px 10px 16px;pointer-events:none;font-weight:400;line-height:1}
+#name b{display:block;font:400 clamp(32px,4.4vw,46px)/1.3 Pacifico,"Brush Script MT",cursive;color:var(--brass)}
+#name span{display:block;font-weight:600;font-size:clamp(14px,1.5vw,16px)}
+#ba{position:absolute;right:16px;top:14px;display:flex;padding:5px;gap:2px}
+#ba button,#dock button,#tray button{border:0;background:none;border-radius:13px}
+#ba [aria-pressed=true]{background:var(--on);color:var(--onink)}
+#drape,#toArch{position:absolute;right:16px;top:78px;display:flex;align-items:center;gap:8px;border:0;padding:0 14px 0 11px}#drape[hidden]{display:none}#drape+#toArch{top:130px}#drape[hidden]+#toArch{top:78px}#drape svg,#toArch svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#tag{position:absolute;left:50%;top:84px;transform:translateX(-50%);padding:8px 16px;font-size:15px;text-align:center;max-width:min(420px,calc(100% - 32px));pointer-events:none}
+#tag b{display:block}#tag[hidden]{display:none}
+#ui{position:absolute;left:0;right:0;bottom:0;padding:0 10px max(14px,env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;pointer-events:none}
+#ui>*{pointer-events:auto;max-width:100%}
+#dock{display:flex;padding:5px;gap:2px;overflow-x:auto;scrollbar-width:none}
+#dock button{flex:none;min-width:64px;min-height:54px;padding:5px 7px 4px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;line-height:1.2}
+#dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#dock [aria-expanded=true]{background:var(--tint)}#dock [aria-pressed=true]{background:var(--on);color:var(--onink)}
+#tray{padding:6px;display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+#tray[hidden]{display:none!important}
+#tray.two{display:grid;gap:4px}#tray.two div{display:flex;flex-wrap:wrap;align-items:center;gap:2px}#tray.two b{font-size:14px;width:118px;padding-left:12px}
+@media(max-width:760px){#tray.two{width:100%}#tray.two div{flex-wrap:nowrap;overflow-x:auto}#tray.two b{width:auto;flex:none;padding:0 6px}#tray.two button{flex:none}#tray.two button{padding:0 8px;gap:6px;font-size:13px}#tray.two i{width:20px;height:20px}}
+#tray button{display:flex;align-items:center;gap:8px;padding:0 13px;font-size:14px}
+#tray i{width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1px #8886;flex:none}
+#tray [aria-pressed=true]{background:var(--tint);box-shadow:inset 0 0 0 1.5px var(--brass)}
+#tray.tabs>div:first-child{border-bottom:1px solid var(--line);padding-bottom:4px;justify-content:center}#tray.tabs>div:first-child button{border-radius:10px}#tray [aria-expanded=true]{background:var(--on);color:var(--onink)}#tray.tabs>div+div{justify-content:center}#tray.tabs b{display:none}
+@media(max-width:760px){#tray.tabs>div{justify-content:flex-start!important}}
+@media(min-width:761px){#tray.three b{width:126px}}
+.rainbow{background:conic-gradient(#e0483e,#e3c53d,#4aa65a,#3fa7b8,#4357b8,#b047a5,#e0483e)}
+#wheel{display:flex;gap:18px;padding:14px 16px;align-items:center}#wheel[hidden]{display:none}
+#disc{position:relative;flex:none;width:148px;height:148px;border-radius:50%;cursor:crosshair;touch-action:none;background:radial-gradient(closest-side,#fff,#fff0),conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);box-shadow:inset 0 0 0 1px #0002}
+#dot{position:absolute;width:22px;height:22px;margin:-11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0008,0 2px 6px #0005;pointer-events:none}
+#wc{display:grid;gap:10px;width:250px}#wc label{display:grid;gap:4px;font-size:14px;font-weight:600}
+#val{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;border-radius:14px;background:linear-gradient(90deg,#000,var(--full,#fff));box-shadow:inset 0 0 0 1px #8886;cursor:pointer}
+#val::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px #0006,0 1px 4px #0006}#val::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 0 0 1px #0006}
+#wc .row{display:flex;gap:8px;align-items:center}#chip{flex:none;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px #8886}
+#hex{flex:1;height:44px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#dock button:disabled{opacity:.35;cursor:default}
+@media(hover:hover){#dock button:not([aria-pressed=true]):not(:disabled):hover,#tray button:hover{background:var(--tint)}}
+@media(max-width:560px){#dock{width:100%;justify-content:space-between;gap:0}#dock button{min-width:0;padding:5px 3px 4px;font-size:12px}#wheel{width:100%;gap:14px;padding:12px}#disc{width:128px;height:128px}#wc{flex:1}#chip{display:none}#ba button{padding:0 12px}#tag{top:186px}}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.band>*{max-width:1240px;margin-inline:auto}
+.tone{background:var(--band)}
+h2{font:400 clamp(30px,3.6vw,46px)/1.08 "Gilda Display",Georgia,serif;margin:0 auto 12px;text-wrap:balance}
+h3{font:400 24px/1.15 "Gilda Display",Georgia,serif;margin:0 0 6px}
+p{margin:0 0 12px}.lead{max-width:1240px}.lead span{display:block;max-width:66ch}
+.lights{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(28px,3.4vw,48px) clamp(16px,3vw,40px);margin-top:28px}.lights article{grid-column:span 2}.lights article:nth-child(-n+2){grid-column:span 3}.lights article:nth-child(-n+2) svg{max-height:340px}
+.lights.four{grid-template-columns:repeat(4,minmax(0,1fr))}.lights.four article:nth-child(n){grid-column:auto}.lights.four article:nth-child(n) svg{height:190px;max-height:none}
+.shop{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:10px}.shop li{border-top:1px solid var(--line);padding-top:9px}.shop a{color:var(--ink);font-weight:600;text-decoration-color:var(--brass);text-underline-offset:3px;display:inline-block;padding:2px 0}.shop span{display:block;font-weight:600;color:var(--brass)}.shop small{display:block;font-size:14px;line-height:1.45;color:var(--soft)}
+.lights article{display:flex;flex-direction:column}
+.lights svg{flex:none;width:100%;height:auto;display:block;margin-bottom:14px}
+.lights p{flex:1}.lights strong{color:var(--brass)}
+.lights button{align-self:start}
+@media(max-width:1000px){.lights.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.lights,.lights.four{grid-template-columns:minmax(0,1fr)}.lights article:nth-child(n){grid-column:auto}.lights article:nth-child(n) svg{max-height:210px}.lights.four article:nth-child(n) svg{height:140px}}
+#elev{width:100%;height:auto;display:block;margin-top:22px}
+#elev text{fill:var(--ink);font:600 5.4px Figtree,sans-serif}#elev .f{fill:var(--soft)}
+.scroll{overflow-x:auto}.scroll #elev{min-width:640px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,5vw,72px);margin-top:20px}
+.list div{padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.list b{font-size:17px}.list p{grid-column:1;margin:0;color:var(--soft)}
+.list button{grid-row:1/3;grid-column:2}
+@media(max-width:760px){.list{grid-template-columns:minmax(0,1fr)}}
+.calc{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:clamp(24px,5vw,72px);margin-top:24px}
+.calc label{display:grid;grid-template-columns:1fr 92px 20px;align-items:center;gap:8px;padding:6px 0;font-weight:600}
+.calc input{height:44px;width:100%;font-size:16px;text-align:right;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#out{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:22px 28px;align-content:start}
+#out b{display:block;font:400 clamp(32px,3.4vw,44px)/1.05 "Gilda Display",Georgia,serif;color:var(--brass)}
+#out span{display:block;font-weight:600}#out small{display:block;font-size:14px;color:var(--soft);line-height:1.4}
+@media(max-width:760px){.calc{grid-template-columns:minmax(0,1fr)}#out{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ol{padding:0;margin:22px auto 0;list-style:none;counter-reset:s;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 36px}@media(max-width:860px){ol{grid-template-columns:minmax(0,1fr)}}
+ol li{border-top:3px solid var(--brass);padding-top:12px}ol b{display:block;font-size:17px}ol span{color:var(--soft)}
+footer{padding:26px max(5vw,16px) 40px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+footer p{max-width:1240px;margin:0 auto 6px}
+footer a{color:inherit}
+</style></head><body>
+<main>
+<section id="hero" aria-label="3D dining room">
+ <div id="stage" tabindex="0" role="application" aria-label="3D view of the dining room. Drag or use the arrow keys to look around, plus and minus to zoom."><div id="wait">Setting the table</div></div>
+ <h1 id="name" class="glass"><b>Lin's</b><span>dining room</span></h1>
+ <div id="ba" class="glass" role="group" aria-label="Before or after"><button id="bBefore" aria-pressed="false">Today</button><button id="bAfter" aria-pressed="true">Dream</button></div>
+ <button id="drape" class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18M5 4c0 7-1 11-1 16h5c0-6 1-9 1-16M19 4c0 7 1 11 1 16h-5c0-6-1-9-1-16"/></svg><span>Close curtains</span></button>
+ <button id="toArch" class="glass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V11a8 8 0 0 1 16 0v10M8 21V11.500a4 4 0 0 1 8 0V21M2.500 21h19"/></svg><span>View from the arch</span></button>
+ <div id="tag" class="glass" role="status" hidden></div>
+ <div id="ui"><div id="tray" class="glass" hidden></div><div id="wheel" class="glass" role="group" aria-labelledby="wt" hidden><div id="disc" tabindex="0" role="slider" aria-label="Color wheel. Left and right change the color, up and down change its strength" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0"><i id="dot"></i></div><div id="wc"><b id="wt"></b><label>Brightness<input id="val" type="range" min="5" max="100"></label><div class="row"><i id="chip"></i><input id="hex" aria-label="Color code" maxlength="7" spellcheck="false" autocomplete="off"><button id="wd">Done</button></div></div></div><div id="dock" class="glass"></div></div>
+</section>
+
+<section class="band"><h2>The chandelier: long arms with linen shades</h2>
+<div class="lead"><span>The hardest choice. The ceiling is 11 ft 10 in and the table is long, so a long light suits it best. The one there now hangs 4 ft 6 in, which leaves its lowest point about 7 ft 4 in up. The new light should come down to 5 ft 6 in, so it needs 76 in from the ceiling to its lowest point. Not every light comes that long.</span></div>
+<div class="lights" id="lights"></div>
+<h2 style="margin-top:clamp(40px,5vw,72px)">Sconces beside the mirror</h2>
+<div class="lights four" id="sconces"></div>
+<p style="margin-top:24px;color:var(--soft);font-size:14px">The room shows each style, not the exact product, so check the maker's photos. Prices and sizes are from the shops' pages, read December 28, 2026.</p></section>
+
+<section class="band tone"><h2>Something to look at from the floor to the ceiling</h2>
+<div class="lead"><span>Today almost everything stops at about 34 in, and the wall above is empty. On the sideboard wall, the new pieces step up a little at a time.</span></div>
+<div class="scroll"><svg id="elev" viewBox="0 0 300 160" role="img" aria-label="Drawing of the sideboard wall with the height of each piece: sideboard 34 inches, chair rail 47, lamp 57, branches 74, sconces 84, mirror top 90, china cabinet 88, ceiling 142"></svg></div></section>
+
+<section class="band"><h2>Everything in the room</h2>
+<div class="lead"><span>The table, the cream chairs, the fluted sideboard and the dark floor all stay. They already suit organic modern style.</span></div>
+<div class="list" id="list"></div>
+<p style="margin-top:22px"><button id="ph">Put your photos in the frames</button><input id="photos" type="file" accept="image/*" multiple hidden> <span id="phs" style="color:var(--soft)">Pick up to six. They stay on this device and clear when the page reloads.</span></p></section>
+
+<section class="band tone"><h2>How much to buy</h2>
+<div class="lead"><span>The first three sizes come from your phone measurements, which can be off by an inch or two. The window, table and full room length are judged from photos. Check everything with a tape before ordering, and change it here.</span></div>
+<div class="calc"><div>
+<label for="w">Window wall width<input id="w" type="number" inputmode="decimal" value="126" min="96" max="240">in</label>
+<label for="a">Arch wall width<input id="a" type="number" inputmode="decimal" value="133" min="96" max="240">in</label>
+<label for="h">Ceiling height<input id="h" type="number" inputmode="decimal" value="142" min="96" max="200">in</label>
+<label for="d">Window to arch, a guess<input id="d" type="number" inputmode="decimal" value="200" min="120" max="320">in</label>
+<label for="tw">Table width, a guess<input id="tw" type="number" inputmode="decimal" value="40" min="30" max="60">in</label>
+<label for="r">One wallpaper roll covers<input id="r" type="number" inputmode="decimal" value="56" min="20" max="120">ft²</label>
+</div><div id="out" aria-live="polite"></div></div></section>
+
+<section class="band"><h2>What to do first</h2>
+<ol><li><b>Check the ceiling box</b><span>Have an electrician confirm it can hold the new light and that it sits over the middle of the table. If not, they can move it or hook the cord over.</span></li>
+<li><b>Smooth and prime</b><span>The walls have a light texture that shows through wallpaper. Skim the part above the chair rail, then prime.</span></li>
+<li><b>Molding, then paint</b><span>Chair rail first, boxes second, caulk, then one warm white over the lower wall, molding and baseboard.</span></li>
+<li><b>Wallpaper or limewash</b><span>For wallpaper, order every roll from the same batch, plus one spare. For limewash, brush a test patch and let it dry first, because the color changes as it dries.</span></li>
+<li><b>Rod, shades and light</b><span>Hang the rod just above the arched window, under the ceiling slopes, then the woven shades and chandelier.</span></li>
+<li><b>Furniture and art</b><span>Screw the china cabinet to the wall studs. Hang art last, from paper templates taped to the wall.</span></li></ol></section>
+</main>
+<footer><p>Sizing rules: round chandelier 12 in narrower than the table and 30 to 36 in above it, from <a href="https://www.wayfair.com/ideas-and-advice/chandelier-size-and-placement-guide-S4912.html">Wayfair</a> and <a href="https://www.visualcomfort.com/inspiration/how-to-pick-the-right-chandelier-size-for-your-room/">Visual Comfort</a>. Lower wall a third of the wall height, from <a href="https://bobvila.com/articles/wainscoting-height">Bob Vila</a>. Roll coverage from <a href="https://uswalldecor.com/blogs/inspiration/single-roll-vs-double-roll-wallpaper-key-differences-explained">US Wall Decor</a>.</p><p>Pictures in the frames and dishes in the cabinet are stand-ins.</p></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+<script src="room.js"></script>
+<script src="page.js"></script>
+</body></html>
