@@ -49,7 +49,7 @@ const papM=M('#fff',.95),curM=M('#efe6d6',.95,{side:T.DoubleSide}),oldCur=M('#8b
 const METALS={brass:['#d0b27c','Brass',.3,1,1.5],steel:['#a3a9ae','Brushed stainless',.34,1,1.3],black:['#1f1d1c','Matte black',.62,.35,.5]};
 const WOODS={oak:['#c2a07a','Natural oak'],walnut:['#76503a','Walnut'],white:['#f1ebde','Warm white'],sage:['#929c80','Sage'],navy:['#34455a','Navy'],black:['#2b2827','Black'],gold:['#bf9a5c','Gold']};
 // v is a WOODS key or a #rrggbb color; plain oak keeps its own grain
-function tint(k,v){const m=k=='cab'?cabM:frameM,o=v=='oak',map=o?oak.map:softGrain;m.color.set(o?'#fff':WOODS[v]?WOODS[v][0]:v);if(m.map!==map){m.map=map;m.needsUpdate=true}dirty=true}
+function tint(k,v){if(k=='curtain'){curM.color.set(CURTAINS[v]?CURTAINS[v][0]:v);day();dirty=true;return}const m=k=='cab'?cabM:frameM,o=v=='oak',map=o?oak.map:softGrain;m.color.set(o?'#fff':WOODS[v]?WOODS[v][0]:v);if(m.map!==map){m.map=map;m.needsUpdate=true}dirty=true}
 const CURTAINS={ivory:['#f3ebdc','Ivory linen'],oat:['#d9c7a8','Oat linen'],sage:['#a3a98c','Sage linen'],mocha:['#8d6f5a','Mocha linen']};
 // ---------- helpers
 const add=(g,geo,m,x=0,y=0,z=0,o={})=>{const e=new T.Mesh(geo,m);e.position.set(x,y,z);e.castShadow=o.cast!==false;e.receiveShadow=o.recv!==false;if(o.ry)e.rotation.y=o.ry;if(o.rx)e.rotation.x=o.rx;if(o.rz)e.rotation.z=o.rz;g.add(e);return e};
@@ -223,7 +223,7 @@ const day=()=>{const e=S.evening,k=S.after?drawn:0;hemi.intensity=e?.4:1.75-.6*k
 let dirty=true,stale=true;
 function refresh(){
  scene.traverse(o=>{if(o.userData.when)o.visible=o.userData.when()});const mv=moved();for(const[o,ax,p]of slides)o.position[ax]=p+mv;spots.forEach((l,i)=>l.position.z=SZ+[-28,28,22][i]+mv);
- const e=S.evening;papM.map=papT[S.paper]||(papT[S.paper]=PAPERS[S.paper][1]?tex(paperC(S.paper),1,1):tex(paperC(S.paper),.3,.3));papTag[0]=PAPERS[S.paper][1]?PAPERS[S.paper][3]+' wallpaper':PAPERS[S.paper][3]+' limewash';papM.needsUpdate=true;curM.color.set(CURTAINS[S.curtain][0]);{const v=METALS[S.metal];brass.color.set(v[0]);brass.roughness=v[2];brass.metalness=v[3];brass.envMapIntensity=v[4]}tint('cab',S.cab);tint('frame',S.frame);
+ const e=S.evening;papM.map=papT[S.paper]||(papT[S.paper]=PAPERS[S.paper][1]?tex(paperC(S.paper),1,1):tex(paperC(S.paper),.3,.3));papTag[0]=PAPERS[S.paper][1]?PAPERS[S.paper][3]+' wallpaper':PAPERS[S.paper][3]+' limewash';papM.needsUpdate=true;tint('curtain',S.curtain);{const v=METALS[S.metal];brass.color.set(v[0]);brass.roughness=v[2];brass.metalness=v[3];brass.envMapIntensity=v[4]}tint('cab',S.cab);tint('frame',S.frame);
  hemi.color.set(e?'#c9b49c':'#fffaf0');hemi.groundColor.set(e?'#5a4030':'#a58a70');sun.castShadow=!e;lamp.castShadow=e;
  lamp.intensity=e?(S.after?1900:1500):0;for(const l of spots)l.intensity=e&&S.after&&S.mid!='hutch'?260:0;for(const l of gspots)l.intensity=e&&S.after&&S.art=='one'?260:0;
  linen.emissiveIntensity=e?1.5:.1;fluted.emissiveIntensity=e?1.1:.12;oldGlass.emissiveIntensity=e?1.5:.12;scene.background.set(e?'#1d1613':'#ddd2bf');sky.color.set(e?'#1b2432':'#eef4f6');day();alab.emissiveIntensity=e?1.15:.2;R.toneMappingExposure=e?1.05:1.02;stale=true;dirty=true}
